@@ -185,7 +185,8 @@ int main(int argc, char* argv[]) {
     if (!quiet) {
         const double max_assist = ng * kKt * kEpsIqMax;
         std::printf("\n=== EPS integrated model simulation ===\n");
-        std::printf("  Configuration: BLDC motor (FOC) + reduction gear + pinion/rack + spring load\n");
+        std::printf(
+            "  Configuration: BLDC motor (FOC) + reduction gear + pinion/rack + spring load\n");
         std::printf("\n  --- Parameters ---\n");
         std::printf("  Gear ratio Ng                : %.4f\n", ng);
         std::printf("  Motor Kt                     : %.6f Nm/A\n", kKt);

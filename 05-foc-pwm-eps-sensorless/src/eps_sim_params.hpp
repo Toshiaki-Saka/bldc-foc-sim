@@ -53,7 +53,8 @@ constexpr double kEpsGearRatio = kEpsMaxAssistTorque / (kKt * kDefaultIqRef);
 //  sensor alone, so it is treated separately.
 constexpr double kTorsionBarStiffness =
     2.5 * 180.0 / std::numbers::pi; // 2.5 Nm/deg → ≈143.24 Nm/rad
-// ζ_sw = Ctb / (2*sqrt(Ktb*Jsw)) → Ctb=2.0 gives ζ≈0.42 (suppresses the 9.5 Hz mechanical resonance)
+// ζ_sw = Ctb / (2*sqrt(Ktb*Jsw)) → Ctb=2.0 gives ζ≈0.42 (suppresses the 9.5 Hz mechanical
+// resonance)
 constexpr double kTorsionBarDamping = 2.0; // [Nm·s/rad]
 
 // -----------------------------------------------------------------------------
@@ -72,8 +73,10 @@ constexpr double kJcolBase = 0.002; // [kg·m²] (implementation note: previous 
 constexpr double kPinionRadius = 0.007367; // [m]  R_P (previously 0.008)
 constexpr double kRackMass     = 2.0;      // [kg] M_R (previously 0.5)
 // Virtual spring/damper attached to the rack (simplified representation of road reaction force)
-constexpr double kRackSpringConst  = 80000.0; // [N/m]  (implementation value, previous value retained)
-constexpr double kRackDampingConst = 500.0;   // [N·s/m] (implementation value, previous value retained)
+constexpr double kRackSpringConst =
+    80000.0; // [N/m]  (implementation value, previous value retained)
+constexpr double kRackDampingConst =
+    500.0; // [N·s/m] (implementation value, previous value retained)
 
 // -----------------------------------------------------------------------------
 //  EPS controller (assist map)

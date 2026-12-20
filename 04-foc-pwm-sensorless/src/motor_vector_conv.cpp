@@ -5,7 +5,7 @@
 //  Implements the amplitude-invariant Clarke / Park transforms and the min-max
 //  midpoint modulation, which extends line-to-line voltage utilization by 2/sqrt(3).
 //
-//  NOTE: This file is identical across all models (01-05). When changing it,
+//  NOTE: This file is identical across all models. When changing it,
 //        propagate the change to every model. The CI (consistency job) checks
 //        that the models match and detects any drift.
 //

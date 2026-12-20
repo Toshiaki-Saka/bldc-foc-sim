@@ -7,7 +7,7 @@
 //  2-phase alpha-beta), the Park transform (alpha-beta -> rotating dq), and
 //  midpoint modulation (zero-sequence injection SVPWM).
 //
-//  NOTE: This file is identical across all models (01-05). When changing it,
+//  NOTE: This file is identical across all models. When changing it,
 //        propagate the change to every model. The CI (consistency job) checks
 //        that the models match and detects any drift.
 //

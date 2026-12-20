@@ -1,15 +1,15 @@
 // =============================================================================
 //  csv_verifier.cpp  —  CSV regression comparison utility — implementation
 // -----------------------------------------------------------------------------
-//  Project     : bldc-foc-sim (common to all models)
-//  Reads two CSV files, computes the differences of their common columns, and
-//  outputs a diff CSV. Used for regression detection when code is changed.
+//  Project : bldc-foc-sim (shared across all models)
+//  Reads two CSVs, computes the differences of their common columns, and writes
+//  a diff CSV. Used to detect regressions when the code is changed.
 //
-//  * This file is identical across all models (01–05). When changing it,
-//    reflect the change in all models. CI (the consistency job) checks the
-//    match between models and detects drift.
+//  NOTE: This file is identical across all models. When changing it,
+//        propagate the change to every model. The CI (consistency job) checks
+//        that the models match and detects any drift.
 //
-//  License     : Apache-2.0 (see LICENSE at repo root)
+//  License : Apache-2.0 (see LICENSE at repo root)
 // =============================================================================
 
 #include "csv_verifier.hpp"

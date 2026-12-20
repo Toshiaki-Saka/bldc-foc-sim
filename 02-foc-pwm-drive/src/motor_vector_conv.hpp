@@ -2,16 +2,16 @@
 // =============================================================================
 //  motor_vector_conv.hpp  —  coordinate transform utility — declaration
 // -----------------------------------------------------------------------------
-//  Project      : bldc-foc-sim (shared across all models)
-//  Declares the static functions for the Clarke transform (three-phase UVW ->
-//  two-phase alpha-beta), the Park transform (alpha-beta -> rotating dq), and
+//  Project : bldc-foc-sim (shared across all models)
+//  Declares the static functions for the Clarke transform (3-phase UVW ->
+//  2-phase alpha-beta), the Park transform (alpha-beta -> rotating dq), and
 //  midpoint modulation (zero-sequence injection SVPWM).
 //
-//  NOTE: This file is identical across all models (01-05). When changing it,
+//  NOTE: This file is identical across all models. When changing it,
 //        propagate the change to every model. The CI (consistency job) checks
-//        cross-model equality and detects drift.
+//        that the models match and detects any drift.
 //
-//  License      : Apache-2.0 (see LICENSE at repo root)
+//  License : Apache-2.0 (see LICENSE at repo root)
 // =============================================================================
 
 #include <cmath>

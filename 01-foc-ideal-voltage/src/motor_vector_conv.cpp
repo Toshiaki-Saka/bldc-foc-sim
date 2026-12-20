@@ -3,12 +3,11 @@
 // -----------------------------------------------------------------------------
 //  Project : bldc-foc-sim (shared across all models)
 //  Implements the amplitude-invariant Clarke / Park transforms and the min-max
-//  midpoint modulation that extends the line-to-line voltage utilization by a
-//  factor of 2/sqrt(3).
+//  midpoint modulation, which extends line-to-line voltage utilization by 2/sqrt(3).
 //
-//  NOTE: This file is identical across all models (01-05). When changed, the
-//        change must be propagated to every model. CI (the consistency job)
-//        checks cross-model agreement and detects drift.
+//  NOTE: This file is identical across all models. When changing it,
+//        propagate the change to every model. The CI (consistency job) checks
+//        that the models match and detects any drift.
 //
 //  License : Apache-2.0 (see LICENSE at repo root)
 // =============================================================================

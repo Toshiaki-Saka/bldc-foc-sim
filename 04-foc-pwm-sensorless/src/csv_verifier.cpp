@@ -5,7 +5,7 @@
 //  Reads two CSVs, computes the differences of their common columns, and writes
 //  a diff CSV. Used to detect regressions when the code is changed.
 //
-//  NOTE: This file is identical across all models (01-05). When changing it,
+//  NOTE: This file is identical across all models. When changing it,
 //        propagate the change to every model. The CI (consistency job) checks
 //        that the models match and detects any drift.
 //

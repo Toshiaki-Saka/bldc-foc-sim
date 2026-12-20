@@ -1,16 +1,16 @@
 #pragma once
 // =============================================================================
-//  csv_verifier.hpp  —  CSV regression comparison utility — declarations
+//  csv_verifier.hpp  —  CSV regression comparison utility — declaration
 // -----------------------------------------------------------------------------
-//  Project     : bldc-foc-sim (shared across all models)
+//  Project : bldc-foc-sim (shared across all models)
 //  Declares the function that compares a simulation-result CSV against a
-//  reference CSV column by column and computes the maximum/mean absolute error.
+//  reference CSV column-by-column and computes the maximum/mean absolute error.
 //
-//  NOTE: This file is identical across all models (01-05). When changing it,
-//        propagate the change to every model. CI (the consistency job) checks
-//        cross-model equality and detects drift.
+//  NOTE: This file is identical across all models. When changing it,
+//        propagate the change to every model. The CI (consistency job) checks
+//        that the models match and detects any drift.
 //
-//  License     : Apache-2.0 (see LICENSE at repo root)
+//  License : Apache-2.0 (see LICENSE at repo root)
 // =============================================================================
 
 #include <string>

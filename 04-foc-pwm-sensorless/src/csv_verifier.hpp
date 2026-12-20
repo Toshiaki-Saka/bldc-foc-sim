@@ -6,7 +6,7 @@
 //  Declares the function that compares a simulation-result CSV against a
 //  reference CSV column-by-column and computes the maximum/mean absolute error.
 //
-//  NOTE: This file is identical across all models (01-05). When changing it,
+//  NOTE: This file is identical across all models. When changing it,
 //        propagate the change to every model. The CI (consistency job) checks
 //        that the models match and detects any drift.
 //
