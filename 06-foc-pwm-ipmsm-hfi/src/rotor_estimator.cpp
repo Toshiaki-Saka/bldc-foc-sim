@@ -1,7 +1,7 @@
 // =============================================================================
 //  rotor_estimator.cpp  —  rotor angle / speed estimator — implementation
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim / 06-foc-pwm-ipmsm-hfi
+//  Project : bldc-foc-sim (shared by models 06 and 07)
 //  See docs_en/theory/ipmsm-hfi.md for the derivation.
 //
 //  License : Apache-2.0 (see LICENSE at repo root)
@@ -34,6 +34,19 @@ const Eigen::Vector2d& PeriodAverage::update(const Eigen::Vector2d& x) {
     return mean_;
 }
 
+Eigen::Vector2d PeriodAverage::rotating_mean(double theta, double step) const {
+    Eigen::Vector2d sum   = Eigen::Vector2d::Zero();
+    std::size_t     index = pos_; // oldest sample
+    for (int age = kInjSamples - 1; age >= 0; --age) {
+        const double           a = theta - age * step;
+        const Eigen::Vector2d& x = buf_[index];
+        sum += Eigen::Vector2d(std::cos(a) * x(0) + std::sin(a) * x(1),
+                               -std::sin(a) * x(0) + std::cos(a) * x(1));
+        index = (index + 1) % buf_.size();
+    }
+    return sum / kInjSamples;
+}
+
 /*** RotorEstimator ***/
 
 double RotorEstimator::injection() const {
@@ -61,7 +74,10 @@ Eigen::Vector2d RotorEstimator::mirror_component() const {
 void RotorEstimator::detect(const Eigen::Vector2d& v_prev) {
     // HFI: remove the fundamental, then demodulate synchronously. The held
     // carrier produces a current that lags by 90 deg plus half a sample.
-    const Eigen::Vector2d hf  = i_ - i_avg_.update(i_);
+    // i_avg_ assumes a smoothly turning frame. Averaging i_ itself would turn any
+    // ripple of theta_ into a false carrier signal proportional to the load
+    // current, which makes the loop oscillate at half the injection frequency.
+    const Eigen::Vector2d hf  = i_ - i_avg_;
     const double          ref = injecting_ ? std::sin(kPhaseStep * (carrier_ - 0.5)) : 0.0;
     demod_.update(hf * ref);
 
@@ -78,6 +94,8 @@ void RotorEstimator::update(const Eigen::Vector3d& i_uvw, const Eigen::Vector2d&
                             bool track) {
     i_prev_ = i_;
     i_      = frame::to_dq(i_uvw, theta_);
+    i_stationary_.update(frame::to_dq(i_uvw, 0.0));
+    i_avg_ = i_stationary_.rotating_mean(theta_, omega_ * kDt);
     detect(v_prev);
     if (!track)
         return;
@@ -90,7 +108,7 @@ void RotorEstimator::update(const Eigen::Vector3d& i_uvw, const Eigen::Vector2d&
 
     // Third-order observer: angle, speed, and the (unmeasured) load. The motor's
     // own torque is fed forward from the measured current.
-    const Eigen::Vector2d& ia = i_avg_.value();
+    const Eigen::Vector2d& ia = i_avg_;
     const double te = 1.5 * p_.pole_pairs * (p_.psi * ia(1) + (p_.ld - p_.lq) * ia(0) * ia(1));
     disturbance_ += kObsPole * kObsPole * kObsPole * err * kDt;
     omega_ += (p_.pole_pairs * te / p_.j + disturbance_ + 3.0 * kObsPole * kObsPole * err) * kDt;
@@ -112,7 +130,6 @@ void RotorEstimator::rotate(double angle) {
     theta_       = frame::wrap(theta_ + angle);
     omega_       = 0.0;
     disturbance_ = 0.0;
-    i_avg_.reset();
     demod_.reset();
     i_.setZero();
     i_prev_.setZero();

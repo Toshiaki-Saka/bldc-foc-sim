@@ -2,7 +2,7 @@
 // =============================================================================
 //  rotor_estimator.hpp  —  rotor angle / speed estimator — declaration
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim / 06-foc-pwm-ipmsm-hfi
+//  Project : bldc-foc-sim (shared by models 06 and 07)
 //  Two angle-error detectors feed one tracking observer:
 //    - HFI  : reads the mirror component of the injected current (low speed)
 //    - EEMF : extended back-EMF, valid for Ld != Lq (medium / high speed)
@@ -26,6 +26,10 @@ public:
     void                                 reset();
     const Eigen::Vector2d&               update(const Eigen::Vector2d& x);
     [[nodiscard]] const Eigen::Vector2d& value() const { return mean_; }
+
+    // Average of stationary-frame samples as seen from a frame that is at angle
+    // theta now and has been turning by step [rad] per sample.
+    [[nodiscard]] Eigen::Vector2d rotating_mean(double theta, double step) const;
 };
 
 class RotorEstimator {
@@ -35,7 +39,8 @@ class RotorEstimator {
     double          disturbance_ = 0.0; // estimated load acceleration [rad/s^2]
     int             carrier_     = 0;   // carrier phase index, 0..kInjSamples-1
     bool            injecting_   = true;
-    PeriodAverage   i_avg_;
+    PeriodAverage   i_stationary_;    // current history in the stationary frame [A]
+    Eigen::Vector2d i_avg_{0.0, 0.0}; // fundamental current, estimated frame [A]
     PeriodAverage   demod_;
     Eigen::Vector2d i_{0.0, 0.0}; // measured current in the estimated frame [A]
     Eigen::Vector2d i_prev_{0.0, 0.0};
@@ -67,5 +72,5 @@ public:
     [[nodiscard]] double                 emf_weight() const; // 0 = HFI only, 1 = EMF only
     [[nodiscard]] bool                   injecting() const { return injecting_; }
     [[nodiscard]] const Eigen::Vector2d& current() const { return i_; }
-    [[nodiscard]] const Eigen::Vector2d& current_avg() const { return i_avg_.value(); }
+    [[nodiscard]] const Eigen::Vector2d& current_avg() const { return i_avg_; }
 };

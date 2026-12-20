@@ -2,7 +2,7 @@
 // =============================================================================
 //  frame.hpp  —  dq frame helpers and the mirror matrix
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim / 06-foc-pwm-ipmsm-hfi
+//  Project : bldc-foc-sim (shared by models 06 and 07)
 //  Thin wrappers over the shared MotorVectorConv. The shared transform rotates
 //  by -theta and uses RMS-scaled dq values, which reverses the cross-coupling
 //  signs of the textbook equations. These wrappers restore the usual orientation

@@ -58,10 +58,10 @@ Angle errors are electrical degrees, true minus estimated, during `RUN`.
 
 | Condition | Worst error |
 |-----------|-------------|
-| Default, 24 initial angles | 9.2° |
-| `--tload 2` | 18° |
-| `--tload 3` | 30° |
-| `--tload 4` | 49° |
+| Default, 24 initial angles | 9.5° |
+| `--tload 2` | 19° |
+| `--tload 3` | 32° |
+| `--tload 4` | 52° |
 
 The worst error occurs right after the load step: the bare rotor inertia is small,
 so a 1 Nm step briefly pushes the speed from +5 to about -50 rad/s. The estimator

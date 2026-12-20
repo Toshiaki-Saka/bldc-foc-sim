@@ -139,6 +139,17 @@ void test_variations() {
     run("resistance +30 %", s);
 }
 
+// Ripple of the estimated angle must not leak into the HFI signal through the
+// load current. It used to cause a 500 Hz oscillation above about 55 A.
+void test_no_oscillation_at_high_load() {
+    std::puts("no oscillation when holding a high load");
+    Scenario s;
+    s.noise                = 0.0;
+    s.tload                = 4.0;
+    const ScenarioResult r = run_scenario(s);
+    check(std::abs(r.final_err) * kDeg < 1.0, "steady angle at 4 Nm", r.final_err * kDeg);
+}
+
 void test_refuses_when_unobservable() {
     std::puts("refuses to start without saliency or saturation");
     Scenario s;
@@ -160,6 +171,7 @@ int main() {
     test_plant_against_stationary_frame(1.0e-4); // Ld = Lq: the SPMSM limit
     test_startup_from_any_angle();
     test_variations();
+    test_no_oscillation_at_high_load();
     test_refuses_when_unobservable();
     std::printf("RESULT unit_ipmsm_hfi %s (%d failures)\n", g_failures == 0 ? "PASS" : "FAIL",
                 g_failures);
