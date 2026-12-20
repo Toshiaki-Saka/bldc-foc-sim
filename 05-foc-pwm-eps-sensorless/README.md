@@ -1,9 +1,15 @@
 # 05 - FOC PWM EPS Sensorless Integrated Model
 
 The top-level model of this series, integrating the EPS mechanism of `03` and
-the sensorless control of `04`. It combines a BLDC motor driven by position
-sensorless control with an Electric Power Steering mechanism to reproduce the
-behavior of an entire EPS system that uses no resolver.
+the sensorless control of `04`. `BrushlessDCMotor` runs the motor alone without a
+position sensor. `EpsGearboxSim` runs the whole EPS system; it uses the true rotor
+angle by default, and `--sensorless` switches it to the back-EMF observer.
+
+> **`--sensorless` does not work for EPS, and that is the lesson.** In the default
+> scenario the motor turns at only about 2-7 rad/s, so the back-EMF is roughly
+> 0.1-0.4 V. The observer loses the rotor and the assist torque changes sign. Model
+> [`06`](../06-foc-pwm-ipmsm-hfi/) shows a method that works at standstill, but it
+> needs a salient motor (IPMSM).
 
 > **Series structure**
 >
@@ -24,7 +30,7 @@ This model generates **two executables**.
 | Executable | Role |
 |--------------|------|
 | `BrushlessDCMotor` | The same standalone sensorless BLDC motor simulation as `04` |
-| `EpsGearboxSim` | Integrated simulation of sensorless control + EPS mechanism |
+| `EpsGearboxSim` | EPS mechanism + motor, with the true angle (default) or the observer (`--sensorless`) |
 
 Integrated elements:
 
@@ -36,9 +42,7 @@ Integrated elements:
 - **Optional features**: Midpoint modulation and dq-axis decoupling control can
   be toggled ON/OFF via runtime flags
 
-It is a configuration that makes the EPS assist behavior work without using a
-resolver, bringing all the elemental technologies of this series together into
-one.
+It brings the elemental technologies of models `01`-`04` together into one.
 
 For the theoretical background, see **[`../docs_en/theory/`](../docs_en/theory/)**.
 
@@ -138,7 +142,7 @@ On Windows, running `build.ps1` produces the same result.
 The options are identical to `04` (`--iq_ref` / `--tload` / `--vdc` /
 `--span` / `--csv_out` / `--no_csv` / `--quiet` / `--midpoint` / `--decoupling`).
 
-### EpsGearboxSim (sensorless + EPS integrated)
+### EpsGearboxSim (EPS integrated, optional `--sensorless`)
 
 ```sh
 # Run with default parameters
@@ -156,10 +160,9 @@ The options are identical to `04` (`--iq_ref` / `--tload` / `--vdc` /
 | `--csv_out <path>` | data/eps_output.csv | CSV output path |
 | `--no_csv` | — | Disable CSV output |
 | `--quiet` | — | Output the RESULT line only |
-| `--midpoint` | ON | Enable midpoint modulation (SVPWM) (default ON) |
-| `--no-midpoint` | — | Disable midpoint modulation |
-| `--decoupling` | ON | Enable dq-axis decoupling control (default ON) |
-| `--no-decoupling` | — | Disable dq-axis decoupling control |
+| `--midpoint` | OFF | Enable midpoint modulation (SVPWM) |
+| `--decoupling` | OFF | Enable dq-axis decoupling control |
+| `--sensorless` | OFF | Control with the back-EMF observer instead of the true angle (loses the rotor, see above) |
 
 ---
 

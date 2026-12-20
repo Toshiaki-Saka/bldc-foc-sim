@@ -71,7 +71,7 @@ cmake --build build --config Release
 | `02-foc-pwm-drive` | `./BrushlessDCMotor --iq_ref 85 --vdc 48 --span 2.0` | PWM 駆動。`--midpoint` で電圧利用率拡張 |
 | `03-foc-pwm-eps` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | EPS 機構にランプ操舵トルクを与え応答評価 |
 | `04-foc-pwm-sensorless` | `./BrushlessDCMotor --iq_ref 85 --span 2.0` | センサーレスでロータ角を推定しつつ駆動 |
-| `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | センサーレス + EPS 機構の統合実行 |
+| `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | EPS 機構の統合実行。`--sensorless` で、誘起電圧方式が低速で破綻する様子を確認 |
 | `06-foc-pwm-ipmsm-hfi` | `./BrushlessDCMotor --theta0 200` | 未知のロータ角から、停止状態でセンサーレス起動 |
 
 共通オプション: `--span <s>` (時間)、`--csv_out <path>` / `--no_csv` (CSV 出力)、

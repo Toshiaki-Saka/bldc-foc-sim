@@ -24,6 +24,7 @@
 #include "eps_sim_params.hpp"
 #include "motor_controller.hpp"
 #include "motor_model.hpp"
+#include "sensorless_observer.hpp"
 #include "sim_params.hpp"
 
 int main(int argc, char* argv[]) {
@@ -34,6 +35,7 @@ int main(int argc, char* argv[]) {
     bool        quiet      = false;
     bool        midpoint   = false;
     bool        decoupling = false;
+    bool        sensorless = false; // false = FOC uses the true rotor angle
     std::string csv_out    = "data/eps_output.csv";
 
     for (int i = 1; i < argc; ++i) {
@@ -53,6 +55,8 @@ int main(int argc, char* argv[]) {
             midpoint = true;
         else if (std::strcmp(argv[i], "--decoupling") == 0)
             decoupling = true;
+        else if (std::strcmp(argv[i], "--sensorless") == 0)
+            sensorless = true;
     }
 
     const double ng = kEpsGearRatio;
@@ -90,6 +94,7 @@ int main(int argc, char* argv[]) {
         .inductance         = kL,
         .resolution         = kResolution,
         .load_torque        = 0.0, // mechanical coupling handled by EpsGearboxModel
+        .pole_pairs         = kPolePairs,
         .vdc                = kVdc,
         .csv_path           = "NUL", // motor-internal CSV suppressed; combined CSV output below
         .pwm_csv_path       = "NUL",
@@ -106,6 +111,19 @@ int main(int argc, char* argv[]) {
              kResolution);
     foc.set_vdc(kVdc);
     foc.set_options(midpoint, decoupling);
+
+    // Back-EMF observer, used with --sensorless. The true angle is injected for
+    // the first kStartupSteps, as in BrushlessDCMotor.
+    SensorlessObserver observer;
+    observer.init({.R          = kR,
+                   .L          = kL,
+                   .dt         = kResolution,
+                   .lpf_cutoff = kObsLpfCutoff,
+                   .kp         = kPllKp,
+                   .ki         = kPllKi});
+    Eigen::Vector3d prev_voltage  = Eigen::Vector3d::Zero();
+    double          angle_err     = 0.0; // true - estimated [deg]
+    double          angle_err_max = 0.0; // largest magnitude after the seeded startup
 
     // Open combined output CSV
     std::ofstream csv;
@@ -144,8 +162,21 @@ int main(int argc, char* argv[]) {
 
         // FOC: update q-axis target then compute 3-phase voltage commands
         foc.set_target_q(iq_ref);
-        const double motor_omega_elec = motor_state.angular_vel * kPolePairs;
-        const auto   ctrl             = foc.compute(motor_current, motor_deg, motor_omega_elec);
+        double ctrl_deg   = motor_deg;
+        double ctrl_omega = motor_state.angular_vel * kPolePairs;
+        if (sensorless) {
+            observer.update(prev_voltage, motor_current);
+            if (step < kStartupSteps) {
+                observer.force_sync(motor_deg, ctrl_omega);
+            } else {
+                ctrl_omega    = observer.get_omega();
+                ctrl_deg      = observer.get_angle_deg(ctrl_omega);
+                angle_err     = std::remainder(motor_deg - ctrl_deg, 360.0);
+                angle_err_max = std::max(angle_err_max, std::abs(angle_err));
+            }
+        }
+        const auto ctrl = foc.compute(motor_current, ctrl_deg, ctrl_omega);
+        prev_voltage    = ctrl.phase_signal;
 
         // Kinematic constraint: motor shaft speed = gear_ratio × column speed
         // This enforces the rigid coupling through the gearbox and gives correct back-EMF.
@@ -181,6 +212,8 @@ int main(int argc, char* argv[]) {
                 " rack_disp_mm=%.3f iq_ref_ss=%.4f\n",
                 gearbox_state.torsion_torque, gearbox_state.assist_torque, gearbox_state.rack_force,
                 gearbox_state.rack_disp * 1000.0, last_iq_ref);
+    if (sensorless)
+        std::printf("SENSORLESS angle_err_max=%.2f angle_err_ss=%.2f\n", angle_err_max, angle_err);
 
     if (!quiet) {
         const double max_assist = ng * kKt * kEpsIqMax;

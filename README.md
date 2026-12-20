@@ -71,7 +71,7 @@ build `EpsGearboxSim`, which includes the EPS mechanism (`.exe` on Windows).
 | `02-foc-pwm-drive` | `./BrushlessDCMotor --iq_ref 85 --vdc 48 --span 2.0` | PWM drive; `--midpoint` extends voltage utilization |
 | `03-foc-pwm-eps` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | Applies a ramp steering torque to the EPS mechanism and evaluates the response |
 | `04-foc-pwm-sensorless` | `./BrushlessDCMotor --iq_ref 85 --span 2.0` | Estimates the rotor angle sensorlessly while driving |
-| `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | Sensorless + EPS mechanism, run in an integrated fashion |
+| `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | EPS mechanism + motor; `--sensorless` shows why back-EMF estimation fails at low speed |
 | `06-foc-pwm-ipmsm-hfi` | `./BrushlessDCMotor --theta0 200` | Starts sensorlessly from standstill at an unknown rotor angle |
 
 Common options: `--span <s>` (duration), `--csv_out <path>` / `--no_csv` (CSV output),
