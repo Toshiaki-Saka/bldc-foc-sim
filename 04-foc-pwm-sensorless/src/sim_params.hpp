@@ -85,7 +85,7 @@ constexpr double kPwmCarrierPeriod = 0.000025; // 25 [usec] = 40 kHz carrier
 // -----------------------------------------------------------------------------
 //  Sensorless back-EMF observer parameters
 // -----------------------------------------------------------------------------
-//  LPF cutoff 500 rad/s: back-EMF noise rejection (>3x electrical freq ~144 rad/s)
+//  LPF cutoff 2000 rad/s: about 3.5x the electrical frequency (4 * 144 ~= 576 rad/s)
 //  PLL natural frequency wn = sqrt(C*Ki) ~= 233 rad/s  (C = (sqrt2/2)*Ke*w_ss ~= 5.4 V)
 //  Damping ratio zeta = C*Kp/(2*wn) ~= 1.16  -> over-damped, stable tracking
 constexpr double kObsLpfCutoff = 2000.0;   // back-EMF LPF cutoff frequency [rad/s]

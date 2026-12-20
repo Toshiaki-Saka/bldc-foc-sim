@@ -112,6 +112,13 @@ set_tests_properties(smoke_BrushlessDCMotor PROPERTIES
     PASS_REGULAR_EXPRESSION "RESULT "
     FAIL_REGULAR_EXPRESSION "nan|inf|NaN|Inf")
 
+#  センサーレス運転の回帰テスト。起動シードが終わった後 (0.3 s 以降) も正転を保ち、
+#  推定角誤差が 10 deg 未満であることを確認する。脱調・逆回転を検出する。
+add_test(NAME sensorless_tracking
+         COMMAND BrushlessDCMotor --span 2.0 --no_csv --quiet)
+set_tests_properties(sensorless_tracking PROPERTIES
+    PASS_REGULAR_EXPRESSION "omega_ss=1[34][0-9]\\..* angle_err_ss=-?[0-9]\\.")
+
 # --- 数値単体テスト (CTest) : 座標変換の不変条件 --------------------------------
 #  リポジトリ共通のテストソース (tests/test_vector_conv.cpp) を、このモデル自身の
 #  motor_vector_conv.cpp と一緒にビルドする。Clarke/Park 変換の可逆性・零相成分・

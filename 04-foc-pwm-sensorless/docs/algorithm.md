@@ -34,8 +34,8 @@ One simulation step corresponds to one PWM period (250 µs at default settings).
 │  Plant model (MotorModel::update)                             │
 │  1. UVW voltage → dq voltage (Park transform)                 │
 │  2. Current dynamics (forward Euler)                          │
-│     did/dt = (vd − R·id) / L                                  │
-│     diq/dt = (vq − Ke·ω − R·iq) / L                          │
+│     did/dt = (vd − R·id − ωe·L·iq) / L                        │
+│     diq/dt = (vq − Ke·ω − R·iq + ωe·L·id) / L                │
 │  3. Torque: Te = Kt · iq                                      │
 │  4. Angular velocity (trapezoidal): dω/dt = (Te − Tl − B·ω)/J│
 │  5. Mechanical & electrical angle integration                  │

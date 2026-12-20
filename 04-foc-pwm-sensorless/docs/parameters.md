@@ -108,8 +108,9 @@ $$
 \zeta_{pll} = \frac{C \cdot K_p}{2\thinspace \omega_{n,pll}} \approx \frac{5.4 \times 500}{2 \times 735} \approx 1.84 \quad \text{(over-damped)}
 $$
 
-LPF cutoff (2000 rad/s) is >10× the electrical frequency (≈144 rad/s at steady state),
-giving good noise rejection while preserving back-EMF phase information.
+LPF cutoff (2000 rad/s) is about 3.5× the electrical frequency (4 pole pairs × 144 ≈ 576 rad/s
+at steady state). The resulting phase lag is compensated in `get_angle_deg()`; about 4° of
+angle error remains at the default operating point.
 
 ---
 

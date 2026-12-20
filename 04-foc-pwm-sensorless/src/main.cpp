@@ -163,6 +163,7 @@ int main(int argc, char* argv[]) {
         .resolution         = kResolution,
         .initial_deg        = 0.0,
         .load_torque        = tload,
+        .pole_pairs         = pole_pairs,
         .vdc                = vdc,
         .csv_path           = no_csv ? "NUL" : csv_out,
         .pwm_csv_path       = no_csv ? "NUL" : "data/pwm_waveform.csv",
@@ -238,7 +239,10 @@ int main(int argc, char* argv[]) {
 
         prev_voltage = ctrl.phase_signal;
         current      = last_state.phase_current;
-        omega_elec   = last_state.angular_vel * pole_pairs;
+        // Speed for decoupling and LPF phase compensation: the observer's own
+        // estimate. It equals the true speed only during the seeded startup,
+        // where force_sync() has just supplied it.
+        omega_elec = observer.get_omega();
     }
 
     // Machine-parseable result line (always printed)
