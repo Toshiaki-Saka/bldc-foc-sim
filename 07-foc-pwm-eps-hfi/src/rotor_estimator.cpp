@@ -1,7 +1,7 @@
 // =============================================================================
 //  rotor_estimator.cpp  —  rotor angle / speed estimator — implementation
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim (shared by models 06 and 07)
+//  Project : bldc-foc-sim (shared by models 06-10)
 //  See docs_en/theory/ipmsm-hfi.md for the derivation.
 //
 //  License : Apache-2.0 (see LICENSE at repo root)
@@ -109,10 +109,11 @@ void RotorEstimator::update(const Eigen::Vector3d& i_uvw, const Eigen::Vector2d&
     // Third-order observer: angle, speed, and the (unmeasured) load. The motor's
     // own torque is fed forward from the measured current.
     const Eigen::Vector2d& ia = i_avg_;
-    const double te = 1.5 * p_.pole_pairs * (p_.psi * ia(1) + (p_.ld - p_.lq) * ia(0) * ia(1));
-    disturbance_ += kObsPole * kObsPole * kObsPole * err * kDt;
-    omega_ += (p_.pole_pairs * te / p_.j + disturbance_ + 3.0 * kObsPole * kObsPole * err) * kDt;
-    theta_ = frame::wrap(theta_ + 3.0 * kObsPole * err * kDt);
+    const double te   = 1.5 * p_.pole_pairs * (p_.psi * ia(1) + (p_.ld - p_.lq) * ia(0) * ia(1));
+    const double pole = kObsPole + w * (kObsPoleEmf - kObsPole);
+    disturbance_ += pole * pole * pole * err * kDt;
+    omega_ += (p_.pole_pairs * te / p_.j + disturbance_ + 3.0 * pole * pole * err) * kDt;
+    theta_ = frame::wrap(theta_ + 3.0 * pole * err * kDt);
 }
 
 void RotorEstimator::advance() {

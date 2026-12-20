@@ -2,7 +2,7 @@
 // =============================================================================
 //  rotor_estimator.hpp  —  rotor angle / speed estimator — declaration
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim (shared by models 06 and 07)
+//  Project : bldc-foc-sim (shared by models 06-10)
 //  Two angle-error detectors feed one tracking observer:
 //    - HFI  : reads the mirror component of the injected current (low speed)
 //    - EEMF : extended back-EMF, valid for Ld != Lq (medium / high speed)
@@ -67,9 +67,13 @@ public:
 
     void rotate(double angle); // shift the estimate and restart the filters
 
+    // Fault injection only: changes the stored angle behind the estimator's back.
+    void corrupt_angle(double angle) { theta_ += angle; }
+
     [[nodiscard]] double                 theta() const { return theta_; }
     [[nodiscard]] double                 omega() const { return omega_; }
-    [[nodiscard]] double                 emf_weight() const; // 0 = HFI only, 1 = EMF only
+    [[nodiscard]] double                 emf_weight() const;          // 0 = HFI only, 1 = EMF only
+    [[nodiscard]] const Eigen::Vector2d& emf() const { return emf_; } // extended EMF [V]
     [[nodiscard]] bool                   injecting() const { return injecting_; }
     [[nodiscard]] const Eigen::Vector2d& current() const { return i_; }
     [[nodiscard]] const Eigen::Vector2d& current_avg() const { return i_avg_; }

@@ -1,7 +1,7 @@
 // =============================================================================
 //  ipmsm_model.cpp  —  salient motor model (plant) — implementation
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim (shared by models 06 and 07)
+//  Project : bldc-foc-sim (shared by models 06-10)
 //  Voltage equations (incremental form) integrated with the midpoint method.
 //
 //  License : Apache-2.0 (see LICENSE at repo root)

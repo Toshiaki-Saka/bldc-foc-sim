@@ -43,7 +43,8 @@ constexpr int    kInjSamples = 20;  // control periods per injection period (1 k
 constexpr double kInjVolt    = 4.0; // injected d-axis amplitude [V]
 
 // --- Estimator (third-order observer, triple pole) ---------------------------
-constexpr double kObsPole     = 150.0;  // [rad/s]
+constexpr double kObsPole     = 150.0;  // with HFI [rad/s]
+constexpr double kObsPoleEmf  = 150.0;  // with the EMF [rad/s]
 constexpr double kEmfLpf      = 1000.0; // EMF low-pass cutoff (rotating frame) [rad/s]
 constexpr double kBlendLow    = 200.0;  // below this electrical speed: HFI only [rad/s]
 constexpr double kBlendHigh   = 350.0;  // above this electrical speed: EMF only [rad/s]

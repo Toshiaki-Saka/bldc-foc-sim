@@ -2,7 +2,7 @@
 // =============================================================================
 //  ipmsm_model.hpp  —  salient motor model (plant) — declaration
 // -----------------------------------------------------------------------------
-//  Project : bldc-foc-sim (shared by models 06 and 07)
+//  Project : bldc-foc-sim (shared by models 06-10)
 //  dq model with Ld != Lq, cross-coupling, reluctance torque and d-axis
 //  saturation on the magnet side (needed to tell N from S).
 //
