@@ -110,11 +110,49 @@ The estimate is held while the polarity is determined (about 30 ms), so steering
 
 ---
 
-## 8. Limits of the model
+## 8. Dead time and current sensor errors (model 08)
+
+A real inverter inserts a short pause (dead time) so that the upper and lower switches never conduct together. The output voltage is then off by $`\Delta V = V_{dc} \thinspace t_d \thinspace f_{sw}`$ with a sign that follows the current (see [`foc.md`](foc.md)). At 48 V, 1 µs and 40 kHz this is 1.92 V.
+
+The HFI voltage is only 4 V, so this error matters. Results of model [`08-foc-pwm-eps-inverter-errors`](https://github.com/Toshiaki-Saka/bldc-foc-sim/tree/master/08-foc-pwm-eps-inverter-errors) for 12 initial angles:
+
+| Condition | Startup refused | Rotor lost | Worst angle error of the others |
+|---|---|---|---|
+| Ideal | 0 | 0 | 2.1° |
+| Errors, no dead time compensation | 7 | 5 | - |
+| Errors, no offset correction | 0 | 0 | 24° |
+| Errors, both compensated | 0 | 0 | 4.7° |
+
+- **Dead time compensation** adds the lost voltage in advance, based on the sign of the current. The injected current changes sign quickly, so the current is extrapolated to the middle of the next period.
+- **Offset correction** averages the sensors before any voltage is applied, when the true current is zero.
+
+The drive tolerates a 20 % error of the assumed dead time. With a value 50 % too large, 2 of 12 startups were refused.
+
+---
+
+## 9. Fault detection and safe state (model 09)
+
+With a badly wrong angle the assist pushes against the driver. [`functional-safety.md`](functional-safety.md) allows 100 ms (FTTI) for unintended steering torque. Model [`09-foc-pwm-eps-fault-detection`](https://github.com/Toshiaki-Saka/bldc-foc-sim/tree/master/09-foc-pwm-eps-fault-detection) runs three checks:
+
+| Check | Detects |
+|---|---|
+| Do the phase currents add up to zero? | Current sensor faults |
+| Is the d-axis response to the injection the same as at startup? | Wrong angle |
+| Does the back-EMF match the speed (injection off)? | Wrong angle at high speed |
+
+A **180° error** is hard to see, because the mirror matrix is a function of $`2\theta`$ and looks the same at N and S. The drive therefore always adds a demagnetizing current (-30 A) when it makes torque. With a reversed angle this current magnetizes instead, the iron saturates, and the d-axis response rises. In effect, the polarity detection of section 4 continues during operation.
+
+The reference value is learned at startup **with the same current flowing**. Learning without current caused false alarms and missed faults, because what remains of the dead time error is then different.
+
+The limits were set by measuring both the healthy spread and the faults. Over five kinds of faults, the longest wrong-way assist dropped from 763 ms to 24 ms. There were no false alarms in 60 healthy runs with detuned motor data.
+
+---
+
+## 10. Limits of the model
 
 - $`L_q`$ and the saturation curve are illustrative assumptions, not data of a particular motor.
 - The rotor is assumed to stand still during the startup sequence.
-- Saturation by q-axis current (cross-saturation), spatial harmonics and dead time are not modeled. On real hardware each of them adds HFI error.
+- Saturation by q-axis current (cross-saturation) and spatial harmonics are not modeled; dead time is included only in models 08 and 09. On real hardware each of them adds HFI error.
 - Voltages are averages over a PWM period; the PWM waveform itself is not generated.
 
 ---
@@ -123,4 +161,6 @@ The estimate is held while the polarity is determined (about 30 ms), so steering
 
 - [`sensorless.md`](sensorless.md) — back-EMF observer (models 04 / 05)
 - [`motor-model.md`](motor-model.md) — voltage equations of the SPMSM
-- [`foc.md`](foc.md) — MTPA and field weakening
+- [`foc.md`](foc.md) — MTPA
+- [`field-weakening.md`](field-weakening.md) — field weakening (model 10)
+- [`functional-safety.md`](functional-safety.md) — FTTI and safe states

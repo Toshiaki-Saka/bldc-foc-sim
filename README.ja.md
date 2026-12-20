@@ -12,7 +12,7 @@
 電動パワーステアリング (EPS) を題材にした、C++ / CMake のシミュレーション
 教材リポジトリです。
 
-要素技術を一つずつ積み上げていく **7 つのモデル** で構成されており、
+要素技術を一つずつ積み上げていく **10 のモデル** で構成されており、
 順番に読み進めることで FOC・PWM 駆動・EPS 機構・センサーレス制御を
 段階的に理解できます。
 
@@ -29,13 +29,17 @@
 | [`05-foc-pwm-eps-sensorless`](05-foc-pwm-eps-sensorless/) | 03 + 04 の統合 | 01〜04 の要素技術の統合 |
 | [`06-foc-pwm-ipmsm-hfi`](06-foc-pwm-ipmsm-hfi/) | 停止状態からのセンサーレス起動 (IPMSM) | 突極モータモデル・高周波注入 (HFI)・極性判別 |
 | [`07-foc-pwm-eps-hfi`](07-foc-pwm-eps-hfi/) | 05 の EPS 機構 + 06 のセンサーレス制御 | 停止・低速でも位置センサーなしでアシスト |
+| [`08-foc-pwm-eps-inverter-errors`](08-foc-pwm-eps-inverter-errors/) | 07 + インバータと電流センサの誤差 | デッドタイム補償・センサのオフセット補正 |
+| [`09-foc-pwm-eps-fault-detection`](09-foc-pwm-eps-fault-detection/) | 08 + 故障注入 | 故障検知・FTTI 内での安全状態への遷移 |
+| [`10-foc-pwm-ipmsm-field-weakening`](10-foc-pwm-ipmsm-field-weakening/) | 06 + 弱め界磁 | 電圧フィードバックによる高速域の拡張 |
 
 依存関係（読み進める順番）:
 
 ```
 01 ──▶ 02 ──┬─▶ 03 (EPS 機構) ───┐
             └─▶ 04 (センサーレス) ┴─▶ 05 (統合)
-                    └─▶ 06 (停止からの起動・IPMSM) ─▶ 07 (EPS に適用)
+                    └─▶ 06 (停止からの起動・IPMSM) ─┬─▶ 07 (EPS に適用) ─▶ 08 (現実のインバータ) ─▶ 09 (故障検知)
+                                                         └─▶ 10 (弱め界磁)
 ```
 
 各モデルのディレクトリにある `README.md` に、ビルド方法・実行方法・
@@ -62,9 +66,9 @@ cmake --build build --config Release
 
 ### モデル別の実行例
 
-ビルドすると各モデル直下に実行ファイルが生成されます。`01`・`02`・`04`・`06` は
+ビルドすると各モデル直下に実行ファイルが生成されます。`01`・`02`・`04`・`06`・`10` は
 モータ単体の `BrushlessDCMotor`、`03`・`05` はこれに加えて EPS 機構込みの
-`EpsGearboxSim` が、`07` は `EpsGearboxSim` だけが生成されます (Windows では `.exe`)。
+`EpsGearboxSim` が、`07`〜`09` は `EpsGearboxSim` だけが生成されます (Windows では `.exe`)。
 
 | モデル | 主な実行コマンド | 何が起きるか |
 |--------|------------------|--------------|
@@ -75,11 +79,14 @@ cmake --build build --config Release
 | `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | EPS 機構の統合実行。`--sensorless` で、誘起電圧方式が低速で破綻する様子を確認 |
 | `06-foc-pwm-ipmsm-hfi` | `./BrushlessDCMotor --theta0 200` | 未知のロータ角から、停止状態でセンサーレス起動 |
 | `07-foc-pwm-eps-hfi` | `./EpsGearboxSim --theta0 200` | 位置センサーなしの EPS で、左右に操舵 |
+| `08-foc-pwm-eps-inverter-errors` | `./EpsGearboxSim --no_dead_time_comp` | デッドタイムで起動に失敗する様子。オプションを外すと補償が働く |
+| `09-foc-pwm-eps-fault-detection` | `./EpsGearboxSim --fault angle_flip` | 推定角を反転させ、検知してアシストを切る |
+| `10-foc-pwm-ipmsm-field-weakening` | `./BrushlessDCMotor --speed 1000` | 電圧の限界を超えた速度で駆動。`--no_fw` と比較 |
 
 共通オプション: `--span <s>` (時間)、`--csv_out <path>` / `--no_csv` (CSV 出力)、
 `--quiet` (RESULT 行のみ出力)、`--midpoint` / `--decoupling` (機能 ON/OFF)。
 `EpsGearboxSim` は `--tmax` (最大操舵トルク) と `--ramp` (ランプ時間) を追加で受け付けます。
-`06`・`07` はオプションが異なります。
+`06`〜`10` はオプションが異なります。
 オプションの詳細・既定値は各モデルの `README.md` を参照してください。
 
 ```sh
@@ -101,7 +108,7 @@ ctest --test-dir 02-foc-pwm-drive/build -C Release --output-on-failure
 ```
 
 GitHub Actions（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）で、
-7 モデル × Ubuntu(GCC)/Windows(MSVC) のマトリクスにより
+10 モデル × Ubuntu(GCC)/Windows(MSVC) のマトリクスにより
 configure → build → ctest を自動実行します。
 
 > モデル間で同じターゲット名 (`BrushlessDCMotor` など) を使うため、1 つの CMake
@@ -142,9 +149,9 @@ CSV は生成するモデルが異なります。
 
 | ファイル | 生成モデル | 内容 |
 |----------|-----------|------|
-| `data/sim_output.csv` | 01–06 | 三相・dq 軸電流、トルク、回転速度、角度 (02 以降はデューティ・相電圧も) |
+| `data/sim_output.csv` | 01–06 / 10 | 三相・dq 軸電流、トルク、回転速度、角度 (02 以降はデューティ・相電圧も) |
 | `data/pwm_waveform.csv` | 02–05 | 三角波キャリアと比較した PWM パルス列 |
-| `data/eps_output.csv` | 03 / 05 / 07 | EPS 機構の応答 (トーションバートルク・アシストトルク・ラック推力・変位) |
+| `data/eps_output.csv` | 03 / 05 / 07–09 | EPS 機構の応答 (トーションバートルク・アシストトルク・ラック推力・変位) |
 | `data/verification.csv` | 全モデル | 回帰照合用リファレンス (CI のスモークテストが参照) |
 
 ### 結果読み取り用 Python スクリプト (`scripts/`)
@@ -166,6 +173,9 @@ pip install -r 02-foc-pwm-drive/scripts/requirements.txt
 | 特性スイープ | `eps_vcurve_sweep.py` (03/05) | EPS の V カーブ (操舵トルク→アシスト) を掃引 | ソルバを複数回実行 |
 | 条件比較 | `compare_modulation.py` | 中点変調・非干渉制御の ON/OFF を 4 条件で比較 | ソルバを条件別に実行 |
 | 条件比較 | `compare_decoupling_transient.py` | 非干渉制御の過渡応答を ON/OFF で比較 | ソルバを条件別に実行 |
+| 条件比較 | `compare_compensation.py` (08) | 理想・補償なし・補償ありを比較 | ソルバを条件別に実行 |
+| 条件比較 | `compare_monitor.py` (09) | 故障時の動作を監視の ON/OFF で比較 | ソルバを条件別に実行 |
+| 条件比較 | `compare_field_weakening.py` (10) | 弱め界磁の ON/OFF を比較 | ソルバを条件別に実行 |
 | 静的プロット | `plot_eps.py` (07) | センサーレス EPS のトルク・速度・角度誤差を表示 | `data/eps_output.csv` |
 | 静的プロット | `plot_startup.py` (06) | センサーレス起動の速度・角度誤差・電流を表示 | `data/sim_output.csv` |
 | 静的プロット | `plot_result.py` (01) | 波形を PNG 画像として保存 | `data/sim_output.csv` |

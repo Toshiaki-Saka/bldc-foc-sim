@@ -73,6 +73,7 @@ full assist is reluctance torque, proportional to `Lq - Ld`.
 ## Limits
 
 The limits of `06` apply: `Lq` and the saturation curve are illustrative, and
-cross-saturation, spatial harmonics and dead time are not modeled. The 1 kHz
+cross-saturation, spatial harmonics and dead time are not modeled
+([`08`](../08-foc-pwm-eps-inverter-errors/) adds dead time, [`09`](../09-foc-pwm-eps-fault-detection/) monitoring). The 1 kHz
 injection would also be audible in a real vehicle. This is teaching material, not
 a safety concept: a real EPS needs monitoring and a safe state for a wrong angle.

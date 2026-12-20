@@ -65,7 +65,7 @@ In the SI unit system, $`K_t = K_e`$ holds ($`K_t`$ in Nm/A, $`K_e`$ in V·s/rad
 
 ### Field-Weakening Control
 
-Passing a negative current on the d-axis creates a magnetic field in the direction that cancels the permanent-magnet flux, suppressing the back-EMF. This extends the high-speed operating range. This is called **field-weakening control**. The basic model of this series does not perform field weakening ($`i_d^{\ast} = 0`$), but it is positioned as room for extending high-speed characteristics.
+Passing a negative current on the d-axis creates a magnetic field in the direction that cancels the permanent-magnet flux, suppressing the back-EMF. This extends the high-speed operating range. This is called **field-weakening control**. The basic model of this series does not perform field weakening ($`i_d^{\ast} = 0`$); model 10 implements it (see [`field-weakening.md`](field-weakening.md)).
 
 **Base speed limit of field weakening**
 

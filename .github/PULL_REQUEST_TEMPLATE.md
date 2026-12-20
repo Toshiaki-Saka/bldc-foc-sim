@@ -13,6 +13,9 @@
 - [ ] 05-foc-pwm-eps-sensorless
 - [ ] 06-foc-pwm-ipmsm-hfi
 - [ ] 07-foc-pwm-eps-hfi
+- [ ] 08-foc-pwm-eps-inverter-errors
+- [ ] 09-foc-pwm-eps-fault-detection
+- [ ] 10-foc-pwm-ipmsm-field-weakening
 - [ ] Common (docs / CI / scripts / common)
 
 ## Checklist
