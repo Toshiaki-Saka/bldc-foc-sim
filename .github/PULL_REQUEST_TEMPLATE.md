@@ -12,6 +12,7 @@
 - [ ] 04-foc-pwm-sensorless
 - [ ] 05-foc-pwm-eps-sensorless
 - [ ] 06-foc-pwm-ipmsm-hfi
+- [ ] 07-foc-pwm-eps-hfi
 - [ ] Common (docs / CI / scripts / common)
 
 ## Checklist

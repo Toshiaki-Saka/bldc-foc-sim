@@ -8,8 +8,8 @@ angle by default, and `--sensorless` switches it to the back-EMF observer.
 > **`--sensorless` does not work for EPS, and that is the lesson.** In the default
 > scenario the motor turns at only about 2-7 rad/s, so the back-EMF is roughly
 > 0.1-0.4 V. The observer loses the rotor and the assist torque changes sign. Model
-> [`06`](../06-foc-pwm-ipmsm-hfi/) shows a method that works at standstill, but it
-> needs a salient motor (IPMSM).
+> [`07`](../07-foc-pwm-eps-hfi/) solves this with a method that works at standstill,
+> but it needs a salient motor (IPMSM).
 
 > **Series structure**
 >

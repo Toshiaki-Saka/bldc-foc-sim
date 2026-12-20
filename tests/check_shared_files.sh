@@ -17,6 +17,12 @@ SHARED_FILES=(
     motor_vector_conv.cpp
     csv_verifier.hpp
     csv_verifier.cpp
+    # 06 / 07 で共有 (IPMSM + HFI)
+    frame.hpp
+    ipmsm_model.hpp
+    ipmsm_model.cpp
+    rotor_estimator.hpp
+    rotor_estimator.cpp
 )
 
 fail=0

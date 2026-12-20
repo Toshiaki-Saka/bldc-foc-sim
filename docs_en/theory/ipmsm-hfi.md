@@ -57,6 +57,12 @@ If the estimate is right ($`\Delta = 0`$), no high-frequency current appears on 
 
 The injection runs at 1 kHz with a 50 µs control period (20 samples per cycle). A moving average over one cycle separates the fundamental from the carrier.
 
+### A pitfall at high load current
+
+If the current is averaged as seen from the estimated frame, any ripple of the estimated angle $`\hat{\theta}`$ also looks like a high-frequency current, scaled by the large load current. Once this leaks into the HFI signal, the loop **oscillates at half the injection frequency (500 Hz)**. In this model it started at about 55 A.
+
+The remedy is to store past currents in the stationary frame and to subtract their average as seen from a frame that turns smoothly at the estimated speed. Ripple of the estimate then no longer affects the separation, and the oscillation disappears.
+
 ---
 
 ## 4. Telling N from S
@@ -94,7 +100,17 @@ The observer is third order (angle, speed, load disturbance) with all three pole
 
 ---
 
-## 7. Limits of the model
+## 7. Application to EPS (model 07)
+
+The motor of an [electric power steering system](eps.md) turns at only a few to a few tens of rad/s while steering, and almost stops while the driver holds the wheel. The back-EMF is so small that `--sensorless` in model 05 loses the rotor.
+
+Model [`07-foc-pwm-eps-hfi`](https://github.com/Toshiaki-Saka/bldc-foc-sim/tree/master/07-foc-pwm-eps-hfi) uses the estimator of this chapter with the same steering mechanism. Starting from an unknown angle and including a reversal from one side to the other, the angle error stays within about 2° in the default scenario.
+
+The estimate is held while the polarity is determined (about 30 ms), so steering quickly right after power-up causes a large temporary error.
+
+---
+
+## 8. Limits of the model
 
 - $`L_q`$ and the saturation curve are illustrative assumptions, not data of a particular motor.
 - The rotor is assumed to stand still during the startup sequence.

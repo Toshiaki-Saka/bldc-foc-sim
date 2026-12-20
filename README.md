@@ -12,7 +12,7 @@ A C++ / CMake simulation courseware repository that uses Field-Oriented Control 
 of three-phase brushless (BLDC/PMSM) motors, and its application to Electric Power
 Steering (EPS), as its subject matter.
 
-It is organized as **six models** that build up the underlying techniques one at a
+It is organized as **seven models** that build up the underlying techniques one at a
 time. Reading them in order gives a step-by-step understanding of FOC, PWM drive, the
 EPS mechanism, and sensorless control.
 
@@ -28,13 +28,14 @@ EPS mechanism, and sensorless control.
 | [`04-foc-pwm-sensorless`](04-foc-pwm-sensorless/) | 02 + sensorless control | back-EMF observer + PLL |
 | [`05-foc-pwm-eps-sensorless`](05-foc-pwm-eps-sensorless/) | integration of 03 + 04 | techniques of 01-04 combined |
 | [`06-foc-pwm-ipmsm-hfi`](06-foc-pwm-ipmsm-hfi/) | sensorless startup from standstill (IPMSM) | salient motor model, high-frequency injection (HFI), polarity detection |
+| [`07-foc-pwm-eps-hfi`](07-foc-pwm-eps-hfi/) | EPS mechanism of 05 + sensorless control of 06 | assist without a position sensor, even at standstill |
 
 Dependencies (reading order):
 
 ```
 01 ──▶ 02 ──┬─▶ 03 (EPS mechanism) ───┐
             └─▶ 04 (sensorless) ──────┴─▶ 05 (integrated)
-                    └─▶ 06 (startup from standstill, IPMSM)
+                    └─▶ 06 (startup from standstill, IPMSM) ─▶ 07 (applied to EPS)
 ```
 
 The `README.md` in each model's directory describes how to build it, how to run it,
@@ -63,7 +64,7 @@ Requirements: a C++20-capable compiler, CMake 3.16 or later, and Eigen3 3.4 or l
 
 Building produces an executable directly under each model directory. Models `01`,
 `02`, `04`, and `06` build the motor-only `BrushlessDCMotor`; `03` and `05` additionally
-build `EpsGearboxSim`, which includes the EPS mechanism (`.exe` on Windows).
+build `EpsGearboxSim`, which includes the EPS mechanism; `07` builds only `EpsGearboxSim` (`.exe` on Windows).
 
 | Model | Typical command | What happens |
 |--------|------------------|--------------|
@@ -73,11 +74,12 @@ build `EpsGearboxSim`, which includes the EPS mechanism (`.exe` on Windows).
 | `04-foc-pwm-sensorless` | `./BrushlessDCMotor --iq_ref 85 --span 2.0` | Estimates the rotor angle sensorlessly while driving |
 | `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | EPS mechanism + motor; `--sensorless` shows why back-EMF estimation fails at low speed |
 | `06-foc-pwm-ipmsm-hfi` | `./BrushlessDCMotor --theta0 200` | Starts sensorlessly from standstill at an unknown rotor angle |
+| `07-foc-pwm-eps-hfi` | `./EpsGearboxSim --theta0 200` | Steers left and right without a rotor position sensor |
 
 Common options: `--span <s>` (duration), `--csv_out <path>` / `--no_csv` (CSV output),
 `--quiet` (emit only the RESULT line), `--midpoint` / `--decoupling` (feature on/off).
 `EpsGearboxSim` additionally accepts `--tmax` (maximum steering torque) and `--ramp`
-(ramp time). `06` is speed controlled and has different options. See each model's `README.md` for the full option details and defaults.
+(ramp time). `06` and `07` have different options. See each model's `README.md` for the full option details and defaults.
 
 ```sh
 # Example of extracting only the RESULT line (for scripting)
@@ -98,9 +100,9 @@ ctest --test-dir 02-foc-pwm-drive/build -C Release --output-on-failure
 ```
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) automatically
-runs configure → build → ctest across a 6-model × Ubuntu(GCC)/Windows(MSVC) matrix.
+runs configure → build → ctest across a 7-model × Ubuntu(GCC)/Windows(MSVC) matrix.
 
-> Because all models use the same target name `BrushlessDCMotor`, they cannot be
+> Because the models share target names such as `BrushlessDCMotor`, they cannot be
 > combined into a single CMake tree. Each model is built and tested individually.
 
 
@@ -141,7 +143,7 @@ Which CSV files are generated depends on the model.
 |----------|-----------|------|
 | `data/sim_output.csv` | all models | Three-phase and dq-axis currents, torque, speed, angle (from 02 onward, also duty and phase voltages) |
 | `data/pwm_waveform.csv` | 02–05 | PWM pulse train compared against the triangular carrier |
-| `data/eps_output.csv` | 03 / 05 | EPS mechanism response (torsion-bar torque, assist torque, rack thrust, displacement) |
+| `data/eps_output.csv` | 03 / 05 / 07 | EPS mechanism response (torsion-bar torque, assist torque, rack thrust, displacement) |
 | `data/verification.csv` | all models | Reference for regression checking (referenced by the CI smoke test) |
 
 ### Python scripts for reading results (`scripts/`)
@@ -163,6 +165,7 @@ The scripts fall into four categories by purpose. The bundled set differs slight
 | Characteristic sweep | `eps_vcurve_sweep.py` (03/05) | Sweep the EPS V-curve (steering torque → assist) | Runs the solver multiple times |
 | Condition comparison | `compare_modulation.py` | Compare midpoint modulation / decoupling on/off across 4 conditions | Runs the solver per condition |
 | Condition comparison | `compare_decoupling_transient.py` | Compare the transient response of decoupling on/off | Runs the solver per condition |
+| Static plot | `plot_eps.py` (07) | Show torque, speed and angle error of the sensorless EPS | `data/eps_output.csv` |
 | Static plot | `plot_startup.py` (06) | Show speed, angle error and currents of the sensorless startup | `data/sim_output.csv` |
 | Static plot | `plot_result.py` (01) | Save waveforms as a PNG image | `data/sim_output.csv` |
 
