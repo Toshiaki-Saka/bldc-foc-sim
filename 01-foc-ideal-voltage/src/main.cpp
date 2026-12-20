@@ -135,6 +135,7 @@ int main(int argc, char* argv[]) {
         .resolution         = kResolution,
         .initial_deg        = 0.0,
         .load_torque        = tload,
+        .pole_pairs         = pole_pairs,
         .csv_path           = no_csv ? "NUL" : csv_out,
     }};
 

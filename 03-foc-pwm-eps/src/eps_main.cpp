@@ -90,6 +90,7 @@ int main(int argc, char* argv[]) {
         .inductance         = kL,
         .resolution         = kResolution,
         .load_torque        = 0.0, // mechanical coupling handled by EpsGearboxModel
+        .pole_pairs         = kPolePairs,
         .vdc                = kVdc,
         .csv_path           = "NUL", // motor-internal CSV suppressed; combined CSV output below
         .pwm_csv_path       = "NUL",

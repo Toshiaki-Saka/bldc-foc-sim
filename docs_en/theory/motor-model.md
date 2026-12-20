@@ -109,7 +109,7 @@ $$
 The plant model of `bldc-foc-sim` makes the following simplifications, prioritizing clarity as educational material.
 
 - **SPM assumption ($`L_d = L_q = L`$)** — saliency is ignored
-- The dq-axis cross-coupling terms $`\omega_e L i`$ are not solved explicitly inside the plant; instead, the d-axis and q-axis are each integrated as an independent first-order lag system. The effect of the cross-coupling is handled by feedforward on the controller side when decoupling control is enabled
+- The plant computes the dq-axis cross-coupling terms $`\omega_e L i`$. Because the shared transform (`motor_vector_conv`) rotates by $`-\theta`$, their signs in the code are opposite to the equations above. The decoupling feedforward uses the same orientation
 - Iron loss, magnetic saturation, cogging torque, and temperature dependence are out of scope
 
 ---

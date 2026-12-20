@@ -46,15 +46,21 @@ MotorState MotorModel::update(const Eigen::Vector3d& input_voltage) {
     const double          d_voltage  = dq_voltage(0);
     const double          q_voltage  = dq_voltage(1);
 
-    // Current dynamics (forward Euler)
-    const double back_emf = counter_emf_ * angular_vel_;
-    q_current_state_ +=
-        (q_voltage - back_emf - coil_resistance_ * q_current_state_) / inductance_ * resolution_;
-    d_current_state_ +=
-        (d_voltage - coil_resistance_ * d_current_state_) / inductance_ * resolution_;
-
-    const double d_current = d_current_state_;
-    const double q_current = q_current_state_;
+    // Current dynamics (forward Euler), including the cross-coupling that the
+    // rotating frame introduces. The signs follow from motor_vector_conv, whose
+    // Park transform rotates by -theta: they are opposite to the usual textbook
+    // form.
+    const double back_emf  = counter_emf_ * angular_vel_;
+    const double x_l       = angular_vel_ * pole_pairs_ * inductance_;
+    const double d_current = d_current_state_ + (d_voltage - coil_resistance_ * d_current_state_ -
+                                                 x_l * q_current_state_) /
+                                                    inductance_ * resolution_;
+    const double q_current =
+        q_current_state_ +
+        (q_voltage - back_emf - coil_resistance_ * q_current_state_ + x_l * d_current_state_) /
+            inductance_ * resolution_;
+    d_current_state_ = d_current;
+    q_current_state_ = q_current;
 
     // Torques
     const double elec_torque = q_current * torque_constant_;

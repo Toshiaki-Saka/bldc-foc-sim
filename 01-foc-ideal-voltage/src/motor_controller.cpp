@@ -77,13 +77,15 @@ ControlOutput MotorController::compute(const Eigen::Vector3d& current, double de
 
     // --- dq-axis decoupling (non-interacting control) [optional] ----------
     //  The dq voltage equations contain cross-coupling terms:
-    //    vd = R*id + L*did/dt - omega_e*L*iq
-    //    vq = R*iq + L*diq/dt + omega_e*L*id + Ke*omega_m
-    //  Adding the boxed terms as feed-forward cancels the cross-coupling so
-    //  that the d and q axes behave as independent first-order systems.
+    //    vd = R*id + L*did/dt + omega_e*L*iq
+    //    vq = R*iq + L*diq/dt - omega_e*L*id + Ke*omega_m
+    //  (signs for the Park transform of motor_vector_conv, which rotates by
+    //  -theta; the textbook form has them reversed). Feeding the last terms
+    //  forward cancels the coupling, so that the d and q axes behave as
+    //  independent first-order systems.
     if (use_decoupling_) {
-        const double vd_ff = -omega_elec * kL * iq;
-        const double vq_ff = omega_elec * kL * id + kKe * (omega_elec / kPolePairs);
+        const double vd_ff = omega_elec * kL * iq;
+        const double vq_ff = -omega_elec * kL * id + kKe * (omega_elec / kPolePairs);
         dq_cmd(0) += vd_ff;
         dq_cmd(1) += vq_ff;
     }
