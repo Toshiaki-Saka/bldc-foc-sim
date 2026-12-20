@@ -12,7 +12,7 @@
 電動パワーステアリング (EPS) を題材にした、C++ / CMake のシミュレーション
 教材リポジトリです。
 
-要素技術を一つずつ積み上げていく **5 つのモデル** で構成されており、
+要素技術を一つずつ積み上げていく **6 つのモデル** で構成されており、
 順番に読み進めることで FOC・PWM 駆動・EPS 機構・センサーレス制御を
 段階的に理解できます。
 
@@ -26,13 +26,15 @@
 | [`02-foc-pwm-drive`](02-foc-pwm-drive/) | 01 + PWM インバータ駆動 | PWM・DC リンク電圧制限 |
 | [`03-foc-pwm-eps`](03-foc-pwm-eps/) | 02 + 電動パワーステアリング機構 | コラム・トーションバー・ラック |
 | [`04-foc-pwm-sensorless`](04-foc-pwm-sensorless/) | 02 + センサーレス制御 | 誘起電圧オブザーバ + PLL |
-| [`05-foc-pwm-eps-sensorless`](05-foc-pwm-eps-sensorless/) | 03 + 04 の統合 | 全要素技術の統合 |
+| [`05-foc-pwm-eps-sensorless`](05-foc-pwm-eps-sensorless/) | 03 + 04 の統合 | 01〜04 の要素技術の統合 |
+| [`06-foc-pwm-ipmsm-hfi`](06-foc-pwm-ipmsm-hfi/) | 停止状態からのセンサーレス起動 (IPMSM) | 突極モータモデル・高周波注入 (HFI)・極性判別 |
 
 依存関係（読み進める順番）:
 
 ```
 01 ──▶ 02 ──┬─▶ 03 (EPS 機構) ───┐
             └─▶ 04 (センサーレス) ┴─▶ 05 (統合)
+                    └─▶ 06 (停止からの起動・IPMSM)
 ```
 
 各モデルのディレクトリにある `README.md` に、ビルド方法・実行方法・
@@ -59,7 +61,7 @@ cmake --build build --config Release
 
 ### モデル別の実行例
 
-ビルドすると各モデル直下に実行ファイルが生成されます。`01`・`02`・`04` は
+ビルドすると各モデル直下に実行ファイルが生成されます。`01`・`02`・`04`・`06` は
 モータ単体の `BrushlessDCMotor`、`03`・`05` はこれに加えて EPS 機構込みの
 `EpsGearboxSim` が生成されます (Windows では `.exe`)。
 
@@ -70,10 +72,12 @@ cmake --build build --config Release
 | `03-foc-pwm-eps` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | EPS 機構にランプ操舵トルクを与え応答評価 |
 | `04-foc-pwm-sensorless` | `./BrushlessDCMotor --iq_ref 85 --span 2.0` | センサーレスでロータ角を推定しつつ駆動 |
 | `05-foc-pwm-eps-sensorless` | `./EpsGearboxSim --tmax 6.0 --ramp 0.3 --span 2.0` | センサーレス + EPS 機構の統合実行 |
+| `06-foc-pwm-ipmsm-hfi` | `./BrushlessDCMotor --theta0 200` | 未知のロータ角から、停止状態でセンサーレス起動 |
 
 共通オプション: `--span <s>` (時間)、`--csv_out <path>` / `--no_csv` (CSV 出力)、
 `--quiet` (RESULT 行のみ出力)、`--midpoint` / `--decoupling` (機能 ON/OFF)。
 `EpsGearboxSim` は `--tmax` (最大操舵トルク) と `--ramp` (ランプ時間) を追加で受け付けます。
+`06` は速度制御のためオプションが異なります。
 オプションの詳細・既定値は各モデルの `README.md` を参照してください。
 
 ```sh
@@ -95,7 +99,7 @@ ctest --test-dir 02-foc-pwm-drive/build -C Release --output-on-failure
 ```
 
 GitHub Actions（[`.github/workflows/ci.yml`](.github/workflows/ci.yml)）で、
-5 モデル × Ubuntu(GCC)/Windows(MSVC) のマトリクスにより
+6 モデル × Ubuntu(GCC)/Windows(MSVC) のマトリクスにより
 configure → build → ctest を自動実行します。
 
 > 全モデルが同じターゲット名 `BrushlessDCMotor` を使うため、1 つの CMake
@@ -106,7 +110,7 @@ configure → build → ctest を自動実行します。
 
 ## 共通機能
 
-すべての PWM 駆動モデルは、以下の機能を実行時フラグで切り替えられます
+PWM 駆動モデル (`02`〜`05`) は、以下の機能を実行時フラグで切り替えられます
 (いずれも既定 OFF)。
 
 | フラグ | 機能 |
@@ -160,6 +164,7 @@ pip install -r 02-foc-pwm-drive/scripts/requirements.txt
 | 特性スイープ | `eps_vcurve_sweep.py` (03/05) | EPS の V カーブ (操舵トルク→アシスト) を掃引 | ソルバを複数回実行 |
 | 条件比較 | `compare_modulation.py` | 中点変調・非干渉制御の ON/OFF を 4 条件で比較 | ソルバを条件別に実行 |
 | 条件比較 | `compare_decoupling_transient.py` | 非干渉制御の過渡応答を ON/OFF で比較 | ソルバを条件別に実行 |
+| 静的プロット | `plot_startup.py` (06) | センサーレス起動の速度・角度誤差・電流を表示 | `data/sim_output.csv` |
 | 静的プロット | `plot_result.py` (01) | 波形を PNG 画像として保存 | `data/sim_output.csv` |
 
 ```sh
@@ -188,6 +193,7 @@ docs/
 │   ├── pwm-inverter.md         PWM・三相インバータ・中点変調
 │   ├── pi-tuning.md            PI ゲインの極配置設計
 │   ├── sensorless.md           誘起電圧オブザーバ + PLL
+│   ├── ipmsm-hfi.md            停止からのセンサーレス起動 (鏡行列・HFI)
 │   ├── eps.md                  電動パワーステアリングの力学モデル
 │   └── functional-safety.md    機能安全 (HARA / ISO 26262)
 ├── derivations.md              数式の導出

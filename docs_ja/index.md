@@ -14,6 +14,7 @@
 | [PI ゲイン設計](theory/pi-tuning.md) | 極配置法によるゲイン算出 |
 | [PWM インバータ](theory/pwm-inverter.md) | 三相ブリッジ・中点変調・電圧飽和解析 |
 | [センサーレス制御](theory/sensorless.md) | 誘起電圧オブザーバ・PLL・起動シーケンス |
+| [停止からのセンサーレス起動](theory/ipmsm-hfi.md) | 鏡行列・高周波注入 (HFI)・極性判別・拡張誘起電圧 |
 | [電動パワーステアリング](theory/eps.md) | EPS 機構・アシストマップ・制御ブロック図 |
 | [波形差の解析](theory/waveform-analysis.md) | A 型 vs B 型、センサーレス立ち上がりの実測解析 |
 | [機能安全](theory/functional-safety.md) | 車載主要システム HARA 網羅版・ASIL・ISO 26262 安全要求導出フロー |
@@ -34,6 +35,8 @@ pi-tuning.md            ← PI ゲインの設計法を学ぶ
 pwm-inverter.md         ← PWM 駆動の現実的な制約を理解する
       │
 sensorless.md           ← 位置センサレス制御を学ぶ
+      │
+ipmsm-hfi.md            ← 停止状態からのセンサレス起動を学ぶ
       │
 eps.md                  ← EPS への応用を理解する
       │

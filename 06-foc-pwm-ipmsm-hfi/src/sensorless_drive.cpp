@@ -1,0 +1,171 @@
+// =============================================================================
+//  sensorless_drive.cpp  —  sensorless drive — implementation
+// -----------------------------------------------------------------------------
+//  Project : bldc-foc-sim / 06-foc-pwm-ipmsm-hfi
+//  Startup sequence, MTPA, speed and current control.
+//
+//  License : Apache-2.0 (see LICENSE at repo root)
+// =============================================================================
+
+#include "sensorless_drive.hpp"
+#include <algorithm>
+#include <cmath>
+#include <numbers>
+#include "frame.hpp"
+
+const char* to_string(DriveState s) {
+    switch (s) {
+        case DriveState::Probe:
+            return "PROBE";
+        case DriveState::Track:
+            return "TRACK";
+        case DriveState::PulsePlus:
+        case DriveState::DecayPlus:
+        case DriveState::PulseMinus:
+        case DriveState::DecayMinus:
+            return "POLARITY";
+        case DriveState::Run:
+            return "RUN";
+        case DriveState::Failed:
+            return "FAILED";
+    }
+    return "?";
+}
+
+SensorlessDrive::SensorlessDrive(const MotorParams& nominal, double vdc)
+    : p_(nominal), est_(nominal), vdc_(vdc) {
+    // Without saliency there is no mirror component, hence nothing to detect.
+    if (p_.lq / p_.ld < kMinSaliency)
+        state_ = DriveState::Failed;
+}
+
+void SensorlessDrive::enter(DriveState s) {
+    state_ = s;
+    count_ = 0;
+}
+
+void SensorlessDrive::sequence() {
+    ++count_;
+    switch (state_) {
+        case DriveState::Probe:
+            if (count_ >= kStepsProbe) {
+                const Eigen::Vector2d m = est_.mirror_component();
+                est_.rotate(0.5 * std::atan2(m(0), m(1)));
+                enter(DriveState::Track);
+            }
+            break;
+        case DriveState::Track:
+            if (count_ >= kStepsTrack) {
+                // The angle is held during the pulses. Clear the speed estimate,
+                // otherwise its noise would make the held angle drift away.
+                est_.rotate(0.0);
+                enter(DriveState::PulsePlus);
+            }
+            break;
+        case DriveState::PulsePlus:
+            peak_plus_ = std::max(peak_plus_, est_.current()(0));
+            if (count_ >= kStepsPulse)
+                enter(DriveState::DecayPlus);
+            break;
+        case DriveState::DecayPlus:
+            if (count_ >= kStepsDecay)
+                enter(DriveState::PulseMinus);
+            break;
+        case DriveState::PulseMinus:
+            peak_minus_ = std::max(peak_minus_, -est_.current()(0));
+            if (count_ >= kStepsPulse)
+                enter(DriveState::DecayMinus);
+            break;
+        case DriveState::DecayMinus:
+            if (count_ >= kStepsDecay)
+                decide_polarity();
+            break;
+        case DriveState::Run:
+        case DriveState::Failed:
+            break;
+    }
+}
+
+// The pulse that magnetizes along N saturates the iron and therefore draws the
+// larger current.
+void SensorlessDrive::decide_polarity() {
+    polarity_gap_ = (peak_plus_ - peak_minus_) / (0.5 * (peak_plus_ + peak_minus_));
+    if (std::abs(polarity_gap_) < kMinPolarityGap) {
+        enter(DriveState::Failed);
+        return;
+    }
+    est_.rotate(polarity_gap_ > 0.0 ? 0.0 : frame::kPi);
+    current_int_.setZero();
+    enter(DriveState::Run);
+}
+
+Eigen::Vector2d SensorlessDrive::current_reference(double speed_ref) {
+    const double kt  = 1.5 * p_.pole_pairs * p_.psi;
+    const double kp  = p_.j * kSpeedBw / kt;
+    const double ki  = kp * kSpeedBw / 4.0;
+    const double err = speed_ref - est_.omega() / p_.pole_pairs;
+    speed_int_       = std::clamp(speed_int_ + ki * err * kDt, -kIqMax, kIqMax);
+    const double iq  = std::clamp(kp * err + speed_int_, -kIqMax, kIqMax);
+
+    // MTPA: the id that gives the most torque per ampere for this iq.
+    const double dl = p_.lq - p_.ld;
+    const double id = (p_.psi - std::hypot(p_.psi, 2.0 * dl * iq)) / (2.0 * dl);
+    return {id, iq};
+}
+
+Eigen::Vector2d SensorlessDrive::current_control(const Eigen::Vector2d& ref) {
+    const Eigen::Vector2d i   = est_.current_avg();
+    const Eigen::Vector2d err = ref - i;
+    const double          we  = est_.omega();
+    const Eigen::Vector2d decoupling{-we * p_.lq * i(1), we * (p_.ld * i(0) + p_.psi)};
+
+    const Eigen::Vector2d kp{kCurrentBw * p_.ld, kCurrentBw * p_.lq};
+    Eigen::Vector2d       v = kp.cwiseProduct(err) + current_int_ + decoupling;
+
+    // Keep room for the injection inside the voltage limit; stop integrating
+    // while the limit is active.
+    const double v_max =
+        kVoltUtil * vdc_ / std::numbers::sqrt3 - (est_.injecting() ? kInjVolt : 0.0);
+    if (v.norm() > v_max)
+        v *= v_max / v.norm();
+    else
+        current_int_ += kCurrentBw * p_.r * err * kDt;
+
+    v(0) += est_.injection();
+    return v;
+}
+
+Eigen::Vector3d SensorlessDrive::step(const Eigen::Vector3d& i_uvw, double speed_ref) {
+    if (state_ == DriveState::Failed)
+        return Eigen::Vector3d::Zero();
+
+    const bool track = state_ == DriveState::Track || state_ == DriveState::Run;
+    est_.update(i_uvw, v_cmd_, track);
+    sequence();
+
+    switch (state_) {
+        case DriveState::Probe:
+        case DriveState::Track:
+            v_cmd_ = current_control(Eigen::Vector2d::Zero());
+            break;
+        case DriveState::PulsePlus:
+            v_cmd_ = {kPulseVolt, 0.0};
+            break;
+        case DriveState::PulseMinus:
+            v_cmd_ = {-kPulseVolt, 0.0};
+            break;
+        case DriveState::Run:
+            v_cmd_ = current_control(current_reference(speed_ref));
+            break;
+        case DriveState::DecayPlus:
+        case DriveState::DecayMinus:
+        case DriveState::Failed:
+            v_cmd_.setZero();
+            break;
+    }
+
+    // The rotor keeps turning while the voltage is held: aim at mid-period.
+    const double theta_v = est_.theta() + 0.5 * est_.omega() * kDt;
+    est_.advance();
+    return MotorVectorConv::apply_midpoint_modulation(frame::to_uvw(v_cmd_, theta_v));
+}

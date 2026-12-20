@@ -48,6 +48,7 @@ nav:
     - PI Gain Design (Pole Placement): theory/pi-tuning.md
     - PWM Inverter & Midpoint Modulation: theory/pwm-inverter.md
     - Sensorless Control: theory/sensorless.md
+    - Sensorless Startup (IPMSM / HFI): theory/ipmsm-hfi.md
     - Electric Power Steering (EPS): theory/eps.md
     - Functional Safety (HARA / ISO 26262): theory/functional-safety.md
     - Waveform Difference Analysis (Type A/B & Sensorless): theory/waveform-analysis.md

@@ -14,6 +14,7 @@ Theory material on Field-Oriented Control (FOC) of three-phase brushless (BLDC/P
 | [PI gain design](theory/pi-tuning.md) | Gain computation by pole placement |
 | [PWM inverter](theory/pwm-inverter.md) | Three-phase bridge, midpoint modulation, voltage saturation analysis |
 | [Sensorless control](theory/sensorless.md) | Back-EMF observer, PLL, startup sequence |
+| [Sensorless startup from standstill](theory/ipmsm-hfi.md) | Mirror matrix, high-frequency injection (HFI), polarity detection, extended back-EMF |
 | [Electric Power Steering](theory/eps.md) | EPS mechanism, assist map, control block diagram |
 | [Waveform difference analysis](theory/waveform-analysis.md) | Type A vs Type B, measured analysis of sensorless startup |
 | [Functional safety](theory/functional-safety.md) | Comprehensive HARA of major automotive systems, ASIL, ISO 26262 safety requirement derivation flow |
@@ -34,6 +35,8 @@ pi-tuning.md            ← Learn how to design the PI gains
 pwm-inverter.md         ← Understand the practical constraints of PWM drive
       │
 sensorless.md           ← Learn position-sensorless control
+      │
+ipmsm-hfi.md            ← Learn sensorless startup from standstill
       │
 eps.md                  ← Understand the application to EPS
       │

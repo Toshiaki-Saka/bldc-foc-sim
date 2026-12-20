@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to this repository (`bldc-foc-sim`).
 This project is a courseware repository for learning FOC of BLDC/PMSM motors step by
-step through five models (`01`–`05`). Each model can be built and run independently.
+step through six models (`01`–`06`). Each model can be built and run independently.
 
 ## Contribution flow
 
@@ -24,9 +24,9 @@ ctest --test-dir 02-foc-pwm-drive/build -C Release --output-on-failure
 
 `ctest` runs a minimal smoke test (a short run checking that the `RESULT` line is
 emitted free of NaN/Inf). The same steps are also run automatically in CI (GitHub
-Actions) across a 5-model × Ubuntu/Windows matrix.
+Actions) across a 6-model × Ubuntu/Windows matrix.
 
-> Note: because all models use the same target name `BrushlessDCMotor`, the five
+> Note: because all models use the same target name `BrushlessDCMotor`, the six
 > models cannot be combined into a single CMake tree. Please configure / build / test
 > **each model individually**.
 
